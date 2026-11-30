@@ -1,0 +1,164 @@
+// BantuIn Prisma Schema
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  avatarUrl     String?
+  area          String    @default("Jakarta Selatan")
+  bio           String?   @default("Pengguna BantuIn siap membantu dan saling berbagi solusi.")
+  role          String    @default("USER") // USER, ADMIN
+  avgRating     Float     @default(0.0)
+  totalReviews  Int       @default(0)
+  tasksCompleted Int      @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  wallet        Wallet?
+  requests      Request[]       @relation("Requester")
+  offers        Offer[]         @relation("HelperOffers")
+  assignedTasks Request[]       @relation("AssignedHelper")
+  sentMessages  Message[]       @relation("SentMessages")
+  reviewsGiven  Review[]        @relation("Reviewer")
+  reviewsReceived Review[]      @relation("Reviewee")
+  reportsFiled  Report[]        @relation("Reporter")
+  reportsReceived Report[]      @relation("ReportedUser")
+  notifications Notification[]
+}
+
+model Wallet {
+  id              String        @id @default(uuid())
+  userId          String        @unique
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance         Int           @default(0) // in IDR
+  escrowHeld      Int           @default(0) // in IDR (dana yang sedang ditahan untuk request aktif)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  transactions    Transaction[]
+}
+
+model Transaction {
+  id              String    @id @default(uuid())
+  walletId        String
+  wallet          Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  requestId       String?
+  request         Request?  @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  type            String    // ESCROW_DEPOSIT, ESCROW_RELEASE, COMMISSION_DEDUCTION, WITHDRAWAL, REFUND
+  amount          Int       // IDR
+  commissionAmount Int      @default(0)
+  netAmount       Int       // amount yang masuk/keluar ke user
+  status          String    @default("COMPLETED") // PENDING, COMPLETED, FAILED
+  description     String
+  createdAt       DateTime  @default(now())
+}
+
+model Request {
+  id                String       @id @default(uuid())
+  title             String
+  description       String
+  category          String
+  photos            String?      // JSON array string atau url foto
+  area              String
+  targetDate        String       // contoh "Hari ini", "Besok sore", atau tanggal spesifik
+  fee               Int          // Minimal Rp10.000
+  commissionFee     Int          // 10% dari fee
+  helperEarnings    Int          // 90% dari fee (fee - commissionFee)
+  status            String       @default("OPEN") // OPEN, IN_PROGRESS, AWAITING_CONFIRMATION, COMPLETED, CANCELLED
+  escrowStatus      String       @default("UNPAID") // UNPAID, HELD, RELEASED, REFUNDED
+  
+  requesterId       String
+  requester         User         @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  
+  assignedHelperId  String?
+  assignedHelper    User?        @relation("AssignedHelper", fields: [assignedHelperId], references: [id], onDelete: SetNull)
+
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  offers            Offer[]
+  conversations     Conversation[]
+  reviews           Review[]
+  transactions      Transaction[]
+  reports           Report[]
+}
+
+model Offer {
+  id          String    @id @default(uuid())
+  requestId   String
+  request     Request   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  helperId    String
+  helper      User      @relation("HelperOffers", fields: [helperId], references: [id], onDelete: Cascade)
+  message     String    @default("Halo! Saya bisa bantu kerjakan ini.")
+  status      String    @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  createdAt   DateTime  @default(now())
+}
+
+model Conversation {
+  id          String    @id @default(uuid())
+  requestId   String
+  request     Request   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  helperId    String
+  requesterId String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  messages    Message[]
+
+  @@unique([requestId, helperId])
+}
+
+model Message {
+  id              String       @id @default(uuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId        String
+  sender          User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content         String
+  createdAt       DateTime     @default(now())
+}
+
+model Review {
+  id          String    @id @default(uuid())
+  requestId   String
+  request     Request   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  reviewerId  String
+  reviewer    User      @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  revieweeId  String
+  reviewee    User      @relation("Reviewee", fields: [revieweeId], references: [id], onDelete: Cascade)
+  rating      Int       // 1 - 5
+  comment     String
+  createdAt   DateTime  @default(now())
+}
+
+model Report {
+  id              String    @id @default(uuid())
+  reporterId      String
+  reporter        User      @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUserId  String?
+  reportedUser    User?     @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  requestId       String?
+  request         Request?  @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  reason          String
+  details         String
+  status          String    @default("PENDING") // PENDING, REVIEWED, RESOLVED, DISMISSED
+  createdAt       DateTime  @default(now())
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  message     String
+  link        String?
+  isRead      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}
