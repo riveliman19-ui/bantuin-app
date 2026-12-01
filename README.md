@@ -148,19 +148,29 @@ bantuin/
 │       └── prisma.ts        # Singleton instance Prisma Client
 ├── test-commission.js       # Unit test komisi 10%
 ├── test-e2e.js              # Integration test end-to-end
-├── netlify-static/          # Versi HTML/CSS/JS statis untuk deployed demo
-├── bantuin-netlify.zip      # Zip versi statis siap drag ke Netlify Drop
+├── vercel-static/           # Versi HTML/CSS/JS statis untuk deployed demo
+├── bantuin-vercel.zip       # Zip versi statis siap deploy ke Vercel
 └── package.json
 ```
 
 ---
 
-## 🌐 Deploy Cepat ke Netlify (Versi Statis)
+## 🌐 Deploy Cepat ke Vercel (Versi Statis)
 
-Ingin langsung punya URL publik tanpa server/database? Gunakan folder `netlify-static/` atau download `bantuin-netlify.zip`:
+Ingin langsung punya URL publik tanpa server/database? Gunakan folder `vercel-static/` atau download `bantuin-vercel.zip`.
 
-1. Buka https://app.netlify.com/drop
-2. Drag folder `netlify-static` ke halaman tersebut
-3. Netlify langsung membuat situs dengan URL publik
+**Lewat dashboard Vercel:**
+1. Buka https://vercel.com/new
+2. Import repository `riveliman19-ui/bantuin-app`
+3. Set **Root Directory** menjadi `vercel-static`
+4. Framework preset: **Other / Static**
+5. Klik **Deploy**
+
+**Lewat Vercel CLI:**
+```bash
+cd vercel-static
+npx vercel login
+npx vercel deploy --prod
+```
 
 Catatan: versi statis adalah demo front-end. Data request, akun, dan penawaran hanya disimpan di browser pengunjung (`localStorage`), tidak tersinkron antar pengguna. Untuk aplikasi penuh dengan database dan auth, jalankan source Next.js di atas dengan database yang sesuai.
