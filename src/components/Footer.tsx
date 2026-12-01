@@ -65,7 +65,7 @@ export default function Footer() {
         </div>
 
         <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-2">
-          <p>© 2026 BantuIn MVP - Solusi Gotong Royong Modern.</p>
+          <p>© 2026 BantuIn - Solusi Gotong Royong Modern.</p>
           <p className="flex items-center gap-1">
             Dibangun dengan <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" /> untuk kenyamanan rumah tangga Indonesia.
           </p>

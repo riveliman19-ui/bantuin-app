@@ -5,7 +5,7 @@ BantuIn menghubungkan orang yang membutuhkan bantuan untuk masalah sepele di rum
 
 ---
 
-## 🌟 Fitur Utama (MVP)
+## 🌟 Fitur Utama
 
 1. **Fee Ditentukan Sendiri oleh Requester**:
    - Pembuat request bebas menentukan nominal fee mulai dari **Rp10.000**.
@@ -95,7 +95,7 @@ Hasil verifikasi:
 
 ## 👥 Akun Demo Siap Pakai
 
-Tersedia tombol **"Ganti Akun Instan"** di bagian atas navbar aplikasi untuk memudahkan pengujian tanpa perlu mengetik ulang email/password.
+Gunakan tombol **Masuk** di navbar untuk mencoba akun demo. Pilih akun lalu masukkan password `password123`.
 
 | Peran | Nama | Email | Password | Keterangan |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ bantuin/
 │   │   ├── layout.tsx       # Root layout + Navbar + Footer
 │   │   └── page.tsx         # Landing page ramah & mobile-first
 │   ├── components/
-│   │   ├── Navbar.tsx       # Header navigasi + Demo Account Switcher
+│   │   ├── Navbar.tsx       # Header navigasi (tanpa banner demo)
 │   │   └── Footer.tsx       # Footer + Banner Keselamatan & Disclaimer
 │   ├── context/
 │   │   └── AuthContext.tsx  # Global state autentikasi & toggle mode
@@ -148,5 +148,19 @@ bantuin/
 │       └── prisma.ts        # Singleton instance Prisma Client
 ├── test-commission.js       # Unit test komisi 10%
 ├── test-e2e.js              # Integration test end-to-end
+├── netlify-static/          # Versi HTML/CSS/JS statis untuk deployed demo
+├── bantuin-netlify.zip      # Zip versi statis siap drag ke Netlify Drop
 └── package.json
 ```
+
+---
+
+## 🌐 Deploy Cepat ke Netlify (Versi Statis)
+
+Ingin langsung punya URL publik tanpa server/database? Gunakan folder `netlify-static/` atau download `bantuin-netlify.zip`:
+
+1. Buka https://app.netlify.com/drop
+2. Drag folder `netlify-static` ke halaman tersebut
+3. Netlify langsung membuat situs dengan URL publik
+
+Catatan: versi statis adalah demo front-end. Data request, akun, dan penawaran hanya disimpan di browser pengunjung (`localStorage`), tidak tersinkron antar pengguna. Untuk aplikasi penuh dengan database dan auth, jalankan source Next.js di atas dengan database yang sesuai.

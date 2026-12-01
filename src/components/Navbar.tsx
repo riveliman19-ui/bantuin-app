@@ -19,9 +19,8 @@ import {
 } from 'lucide-react';
 
 export default function Navbar() {
-  const { user, mode, toggleMode, logout, switchAccountFast } = useAuth();
+  const { user, mode, toggleMode, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [demoMenuOpen, setDemoMenuOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useEffect(() => {
@@ -43,61 +42,6 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-orange-100 shadow-xs">
-      {/* Demo Switcher Banner Top */}
-      <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white text-xs py-1.5 px-4 font-medium flex items-center justify-between">
-        <div className="flex items-center gap-2 overflow-x-auto">
-          <span className="bg-white/20 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5" /> MVP BantuIn
-          </span>
-          <span className="hidden sm:inline text-amber-100">Ganti akun instan untuk coba alur:</span>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => switchAccountFast('budi@gmail.com')}
-              className={`px-2 py-0.5 rounded transition ${user?.email === 'budi@gmail.com' ? 'bg-white text-orange-700 font-bold' : 'hover:bg-white/20'}`}
-              title="Requester (Budi)"
-            >
-              Budi (Requester)
-            </button>
-            <button
-              onClick={() => switchAccountFast('siti@gmail.com')}
-              className={`px-2 py-0.5 rounded transition ${user?.email === 'siti@gmail.com' ? 'bg-white text-orange-700 font-bold' : 'hover:bg-white/20'}`}
-              title="Helper Serba Bisa (Siti)"
-            >
-              Siti (Helper)
-            </button>
-            <button
-              onClick={() => switchAccountFast('agus@gmail.com')}
-              className={`px-2 py-0.5 rounded transition ${user?.email === 'agus@gmail.com' ? 'bg-white text-orange-700 font-bold' : 'hover:bg-white/20'}`}
-              title="Helper Pipa & Listrik (Agus)"
-            >
-              Agus (Helper)
-            </button>
-            <button
-              onClick={() => switchAccountFast('admin@bantuin.com')}
-              className={`px-2 py-0.5 rounded transition ${user?.email === 'admin@bantuin.com' ? 'bg-white text-orange-700 font-bold' : 'hover:bg-white/20'}`}
-              title="Admin Platform"
-            >
-              Admin (Komisi 10%)
-            </button>
-          </div>
-        </div>
-
-        {user && (
-          <div className="flex items-center gap-2">
-            <span className="text-white/90 text-[11px] hidden md:inline">
-              Login sbg: <strong>{user.name}</strong> ({user.role})
-            </span>
-            <button
-              onClick={toggleMode}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-orange-700 font-semibold hover:bg-orange-50 transition shadow-xs text-[11px]"
-            >
-              <ArrowLeftRight className="w-3 h-3" />
-              Mode: {mode === 'REQUESTER' ? 'Minta Bantuan' : 'Jadi Helper'}
-            </button>
-          </div>
-        )}
-      </div>
-
       {/* Main Navigation Bar */}
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         {/* Brand Logo */}
